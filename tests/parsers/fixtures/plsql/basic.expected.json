@@ -1,7 +1,7 @@
 {
  "path": "basic.pkb",
  "language": "plsql",
- "lines": 19,
+ "lines": 33,
  "sha256": "",
  "entities": [
   {
@@ -11,7 +11,7 @@
    "span": {
     "path": "basic.pkb",
     "start_line": 1,
-    "end_line": 19
+    "end_line": 33
    },
    "parent": null,
    "signature": null,
@@ -66,6 +66,38 @@
    "decorators": [],
    "bases": [],
    "spelling": "post_invoice"
+  },
+  {
+   "kind": "procedure",
+   "name": "STANDALONE",
+   "qualified_name": "STANDALONE",
+   "span": {
+    "path": "basic.pkb",
+    "start_line": 20,
+    "end_line": 26
+   },
+   "parent": "basic.pkb",
+   "signature": null,
+   "docstring": null,
+   "decorators": [],
+   "bases": [],
+   "spelling": "standalone"
+  },
+  {
+   "kind": "trigger",
+   "name": "TRG_X",
+   "qualified_name": "TRG_X",
+   "span": {
+    "path": "basic.pkb",
+    "start_line": 28,
+    "end_line": 32
+   },
+   "parent": "basic.pkb",
+   "signature": null,
+   "docstring": null,
+   "decorators": [],
+   "bases": [],
+   "spelling": "trg_x"
   }
  ],
  "imports": [],
@@ -80,6 +112,22 @@
    "callee_text": "SEND_EMAIL",
    "line": 15,
    "qualifier": "NOTIFY_PKG"
+  },
+  {
+   "caller": "STANDALONE",
+   "callee_text": "INIT_ALL",
+   "line": 22
+  },
+  {
+   "caller": "STANDALONE",
+   "callee_text": "DEEP",
+   "line": 23,
+   "qualifier": "UTIL_PKG"
+  },
+  {
+   "caller": "TRG_X",
+   "callee_text": "INIT_ALL",
+   "line": 30
   }
  ],
  "diagnostics": [],
@@ -120,6 +168,24 @@
    },
    "op": "delete",
    "line": 14
+  },
+  {
+   "scope": "STANDALONE",
+   "store": {
+    "kind": "table",
+    "name": "DST_T"
+   },
+   "op": "write",
+   "line": 24
+  },
+  {
+   "scope": "STANDALONE",
+   "store": {
+    "kind": "table",
+    "name": "SRC_T"
+   },
+   "op": "read",
+   "line": 24
   }
  ]
 }

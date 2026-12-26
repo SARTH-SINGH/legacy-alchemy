@@ -3,40 +3,94 @@
 
 ; ---------------------------------------------------------------- packages
 (create_package
-  (identifier) @name) @definition.package
+  (identifier) @name
+  [(kw_as) (kw_is)]) @definition.package
 
 (create_package_body
-  (identifier) @name) @definition.package
+  (identifier) @name
+  [(kw_as) (kw_is)]) @definition.package
 
 ; ---------------------------------------------------------------- procedures & functions
+; Match only the unit name (never the schema prefix in `CREATE PROCEDURE app.standalone`).
 (create_procedure
-  (identifier) @name) @definition.procedure
+  "."
+  . (identifier) @name) @definition.procedure
+
+(create_procedure
+  (kw_procedure)
+  . (identifier) @name
+  . [(parameter_declaration) (kw_is) (kw_as)]) @definition.procedure
 
 (procedure_definition
-  (identifier) @name) @definition.procedure
+  (kw_procedure)
+  . (identifier) @name) @definition.procedure
 
 (create_function
-  (identifier) @name) @definition.function
+  "."
+  . (identifier) @name) @definition.function
+
+(create_function
+  (kw_function)
+  . (identifier) @name
+  . [(parameter_declaration) (return_declaration) (kw_is) (kw_as)]) @definition.function
 
 (function_definition
-  (identifier) @name) @definition.function
+  (kw_function)
+  . (identifier) @name) @definition.function
 
 ; ---------------------------------------------------------------- triggers
 (create_trigger
-  (identifier) @name) @definition.trigger
+  "."
+  . (identifier) @name) @definition.trigger
+
+(create_trigger
+  (kw_trigger)
+  . (identifier) @name
+  . [(kw_before) (kw_after) (kw_instead)]) @definition.trigger
 
 ; ---------------------------------------------------------------- calls
+; schema.pkg.proc(...) — keep package name as @qualifier
+(ref_call
+  (referenced_element
+    . (identifier)
+    . "."
+    . (identifier) @qualifier
+    . "."
+    . (identifier) @name .)) @reference.call
+
 ; pkg.proc(...)
 (ref_call
   (referenced_element
     . (identifier) @qualifier
-    "."
-    (identifier) @name .)) @reference.call
+    . "."
+    . (identifier) @name .)) @reference.call
 
 ; proc(...)
 (ref_call
   (referenced_element
     . (identifier) @name .)) @reference.call
+
+; Calls without parentheses: schema.pkg.proc; / pkg.proc; / init_all;
+(statement
+  . (referenced_element
+      . (identifier)
+      . "."
+      . (identifier) @qualifier
+      . "."
+      . (identifier) @name .)
+  ";") @reference.call
+
+(statement
+  . (referenced_element
+      . (identifier) @qualifier
+      . "."
+      . (identifier) @name .)
+  ";") @reference.call
+
+(statement
+  . (referenced_element
+      . (identifier) @name .)
+  ";") @reference.call
 
 ; ---------------------------------------------------------------- table access
 ; SELECT ... FROM [schema.]table
@@ -49,6 +103,23 @@
         (identifier) @name .)))) @reference.data.table.read
 
 (sql_statement_select
+  (table_list
+    (table_list_element
+      (referenced_element
+        . (identifier) @name .)))) @reference.data.table.read
+
+; INSERT ... SELECT ... FROM [schema.]table
+(single_table_insert
+  (kw_from)
+  (table_list
+    (table_list_element
+      (referenced_element
+        . (identifier) @qualifier
+        "."
+        (identifier) @name .)))) @reference.data.table.read
+
+(single_table_insert
+  (kw_from)
   (table_list
     (table_list_element
       (referenced_element

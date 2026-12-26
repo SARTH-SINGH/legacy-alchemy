@@ -16,3 +16,17 @@ CREATE OR REPLACE PACKAGE BODY billing_pkg AS
   END post_invoice;
 END billing_pkg;
 /
+
+CREATE OR REPLACE PROCEDURE app.standalone IS
+BEGIN
+  init_all;
+  app.util_pkg.deep(3);
+  INSERT INTO dst_t SELECT id FROM src_t;
+END standalone;
+/
+
+CREATE OR REPLACE TRIGGER app.trg_x AFTER INSERT ON emp
+BEGIN
+  init_all;
+END trg_x;
+/
