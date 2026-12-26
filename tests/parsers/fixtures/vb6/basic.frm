@@ -9,6 +9,10 @@ Private Sub Form_Load()
     Call InitControls
     modUtils.LogMessage "loaded"
     DoWork
+    x = Compute(3)
+    If IsOk(x) Then
+        obj.Child.Run 5
+    End If
 End Sub
 
 Public Function ComputeTotal(ByVal qty As Long) As Double
